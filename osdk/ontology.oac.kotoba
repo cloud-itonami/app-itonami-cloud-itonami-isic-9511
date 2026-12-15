@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-9511
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ictrepair9511.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-9511")
+  (:iri-base "https://itonami.cloud/ns/ict-repair-9511#")
+
+  (class :ict-repair-9511/RepairIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/intakeId)
+    (:required [:ict-repair-9511/intakeId :ict-repair-9511/deviceBrand :ict-repair-9511/deviceModel :ict-repair-9511/deviceCategory :ict-repair-9511/ownerName :ict-repair-9511/ownerContact :ict-repair-9511/intakeTimestamp])
+    (:invariant "Every repair operation must have a completed regulatory assessment before execution begins.")
+    (:meaning "governor"))
+
+  (class :ict-repair-9511/DiagnosticAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/diagnosticId)
+    (:required [:ict-repair-9511/diagnosticId :ict-repair-9511/faultCode :ict-repair-9511/severityLevel :ict-repair-9511/estimatedHours :ict-repair-9511/partsRequired :ict-repair-9511/diagnosticTimestamp :ict-repair-9511/diagnosticianId :ict-repair-9511/intakeId])
+    (:invariant "Phases must transition strictly in order: intake → diagnosis → regulatory → repair → screening → return.")
+    (:meaning "state-machine"))
+
+  (class :ict-repair-9511/RegulatoryAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/regulatoryId)
+    (:required [:ict-repair-9511/regulatoryId :ict-repair-9511/jurisdictionCode :ict-repair-9511/safetyScreeningResult :ict-repair-9511/mediaSanitizationRequired :ict-repair-9511/assessmentTimestamp :ict-repair-9511/complianceNotes :ict-repair-9511/diagnosticId])
+    (:invariant "All device identifiers are unique across the registry; no duplicate intake records for the same device serial.")
+    (:meaning "ledger"))
+
+  (class :ict-repair-9511/RepairOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/operationId)
+    (:required [:ict-repair-9511/operationId :ict-repair-9511/currentPhase :ict-repair-9511/technicianId :ict-repair-9511/laborCost :ict-repair-9511/partsCost :ict-repair-9511/startedAt :ict-repair-9511/completedAt :ict-repair-9511/regulatoryId])
+    (:invariant "All diagnostic and screening results must be timestamped and immutable once recorded.")
+    (:meaning "evidence"))
+
+  (class :ict-repair-9511/SafetyScreening
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/screeningId)
+    (:required [:ict-repair-9511/screeningId :ict-repair-9511/electricalSafetyResult :ict-repair-9511/functionalIntegrityResult :ict-repair-9511/mediaSanitizationResult :ict-repair-9511/screeningTimestamp :ict-repair-9511/screeningTechnicianId :ict-repair-9511/operationId])
+    (:invariant "All state transitions are checkpointed via Datomic/in-mem store before advancing to the next phase.")
+    (:meaning "persistence"))
+
+  (class :ict-repair-9511/DeviceReturn
+    (:extends [:kotoba/Resource])
+    (:implements [:ict-repair-9511/DomainGovernedArtifact])
+    (:primary-key :ict-repair-9511/returnId)
+    (:required [:ict-repair-9511/returnId :ict-repair-9511/handoffVerified :ict-repair-9511/returnTimestamp :ict-repair-9511/warrantyDays :ict-repair-9511/finalInvoiceAmount :ict-repair-9511/satisfactionScore :ict-repair-9511/screeningId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Tracks the final return of a repaired device to its owner including handoff verification and post-return warranty."))
+
+  (relation :ict-repair-9511/intakeHasDiagnostic
+    (:from :ict-repair-9511/RepairIntake)
+    (:to :ict-repair-9511/DiagnosticAssessment)
+    (:foreign-key :ict-repair-9511/intakeId))
+
+  (relation :ict-repair-9511/diagnosticTriggersRegulatory
+    (:from :ict-repair-9511/DiagnosticAssessment)
+    (:to :ict-repair-9511/RegulatoryAssessment)
+    (:foreign-key :ict-repair-9511/diagnosticId))
+
+  (relation :ict-repair-9511/regulatoryAuthorizesOperation
+    (:from :ict-repair-9511/RegulatoryAssessment)
+    (:to :ict-repair-9511/RepairOperation)
+    (:foreign-key :ict-repair-9511/regulatoryId))
+
+  (relation :ict-repair-9511/operationRequiresScreening
+    (:from :ict-repair-9511/RepairOperation)
+    (:to :ict-repair-9511/SafetyScreening)
+    (:foreign-key :ict-repair-9511/operationId))
+
+  (relation :ict-repair-9511/screeningEnablesReturn
+    (:from :ict-repair-9511/SafetyScreening)
+    (:to :ict-repair-9511/DeviceReturn)
+    (:foreign-key :ict-repair-9511/screeningId))
+
+  (action :ict-repair-9511/register-repair-intake
+    (:target :ict-repair-9511/RepairIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new repair intake record when a device is submitted for community repair."))
+
+  (action :ict-repair-9511/complete-diagnostic-assessment
+    (:target :ict-repair-9511/DiagnosticAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the completed technical diagnosis including fault code, severity, and repair estimate."))
+
+  (action :ict-repair-9511/perform-regulatory-screening
+    (:target :ict-repair-9511/RegulatoryAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes jurisdiction-specific consumer-product-safety and media-sanitization regulatory evaluation."))
+
+  (action :ict-repair-9511/execute-repair-operation
+    (:target :ict-repair-9511/RepairOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the repair workflow through phases and records technician labor and parts costs."))
+
+  (action :ict-repair-9511/conduct-safety-screening
+    (:target :ict-repair-9511/SafetyScreening)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Performs post-repair electrical safety, functional integrity, and media-sanitization checks."))
+
+  (action :ict-repair-9511/finalize-device-return
+    (:target :ict-repair-9511/DeviceReturn)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Completes the identity-verified handoff of a repaired device back to its owner."))
+
+)
