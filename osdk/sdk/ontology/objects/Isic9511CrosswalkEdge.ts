@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DiagnosticAssessment } from './DiagnosticAssessment.js';
+import type { Isic9511ConceptNode } from './Isic9511ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RepairIntake {
+export namespace Isic9511CrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'deviceBrand'
-    | 'deviceCategory'
-    | 'deviceModel'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'intakeId'
-    | 'intakeTimestamp'
-    | 'ownerContact'
-    | 'ownerName'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly diagnosticRecords: DiagnosticAssessment.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic9511ConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,21 +58,9 @@ export namespace RepairIntake {
     /**
      *   property status: active
      *
-     *   display name: 'DeviceBrand'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly deviceBrand: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeviceCategory'
-     */
-    readonly deviceCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeviceModel'
-     */
-    readonly deviceModel: $PropType['string'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,27 +82,33 @@ export namespace RepairIntake {
     /**
      *   property status: active
      *
-     *   display name: 'IntakeId'
+     *   display name: 'MappingRelation'
      */
-    readonly intakeId: $PropType['string'];
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IntakeTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly intakeTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OwnerContact'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ownerContact: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OwnerName'
+     *   display name: 'TargetConceptCode'
      */
-    readonly ownerName: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,35 +124,35 @@ export namespace RepairIntake {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RepairIntake, RepairIntake.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic9511CrosswalkEdge, Isic9511CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RepairIntake.Props = keyof RepairIntake.Props,
-  > = $Osdk.Instance<RepairIntake, OPTIONS, K>;
+    K extends keyof Isic9511CrosswalkEdge.Props = keyof Isic9511CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic9511CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RepairIntake.Props = keyof RepairIntake.Props,
+    K extends keyof Isic9511CrosswalkEdge.Props = keyof Isic9511CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RepairIntake extends $ObjectTypeDefinition {
+export interface Isic9511CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RepairIntake';
-  primaryKeyApiName: 'intakeId';
+  apiName: 'Isic9511CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RepairIntake.ObjectSet;
-    props: RepairIntake.Props;
-    linksType: RepairIntake.Links;
-    strictProps: RepairIntake.StrictProps;
-    requiredProps: 'intakeId';
-    apiName: 'RepairIntake';
-    description: 'Tracks a device submitted for community ICT repair, including owner identity, device details, and intake timestamp.';
-    displayName: 'Repair Intake Record';
+    objectSet: Isic9511CrosswalkEdge.ObjectSet;
+    props: Isic9511CrosswalkEdge.Props;
+    linksType: Isic9511CrosswalkEdge.Links;
+    strictProps: Isic9511CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic9511CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-9511 concepts to external registries.';
+    displayName: 'ISIC-9511 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,30 @@ export interface RepairIntake extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diagnosticRecords: $ObjectMetadata.Link<DiagnosticAssessment, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic9511ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'intakeId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,21 +193,9 @@ export interface RepairIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeviceBrand'
+       *   display name: 'CrosswalkEdgeId'
        */
-      deviceBrand: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeviceCategory'
-       */
-      deviceCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeviceModel'
-       */
-      deviceModel: $PropertyDef<'string', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +217,33 @@ export interface RepairIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntakeId'
+       *   display name: 'MappingRelation'
        */
-      intakeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IntakeTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OwnerContact'
+       *   display name: 'RepositoryAnchorId'
        */
-      ownerContact: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OwnerName'
+       *   display name: 'TargetConceptCode'
        */
-      ownerName: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +257,21 @@ export interface RepairIntake extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RepairIntake';
+    rid: 'ri.Isic9511CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'intakeId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RepairIntake = {
+export const Isic9511CrosswalkEdge = {
   type: 'object',
-  apiName: 'RepairIntake',
+  apiName: 'Isic9511CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'intakeId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RepairIntake',
+    rid: 'ri.Isic9511CrosswalkEdge',
   },
-} satisfies RepairIntake & { internalDoNotUseMetadata: { rid: string } } as RepairIntake;
+} satisfies Isic9511CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic9511CrosswalkEdge;

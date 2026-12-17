@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SafetyScreening } from './SafetyScreening.js';
+import type { Isic9511SchemeEntry } from './Isic9511SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DeviceReturn {
+export namespace Isic9511Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'finalInvoiceAmount'
     | 'governanceStatus'
-    | 'handoffVerified'
-    | 'returnId'
-    | 'returnTimestamp'
-    | 'satisfactionScore'
-    | 'screeningId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'warrantyDays';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly screeningRecord: $SingleLinkAccessor<SafetyScreening>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic9511SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,45 +64,45 @@ export namespace DeviceReturn {
     /**
      *   property status: active
      *
-     *   display name: 'FinalInvoiceAmount'
-     */
-    readonly finalInvoiceAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HandoffVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly handoffVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReturnId'
+     *   display name: 'ReceiptId'
      */
-    readonly returnId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReturnTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly returnTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SatisfactionScore'
+     *   display name: 'RootCid'
      */
-    readonly satisfactionScore: $PropType['integer'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScreeningId'
+     *   display name: 'SchemeEntryId'
      */
-    readonly screeningId: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,41 +118,41 @@ export namespace DeviceReturn {
     /**
      *   property status: active
      *
-     *   display name: 'WarrantyDays'
+     *   display name: 'VerifiedAt'
      */
-    readonly warrantyDays: $PropType['integer'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DeviceReturn, DeviceReturn.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic9511Receipt, Isic9511Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DeviceReturn.Props = keyof DeviceReturn.Props,
-  > = $Osdk.Instance<DeviceReturn, OPTIONS, K>;
+    K extends keyof Isic9511Receipt.Props = keyof Isic9511Receipt.Props,
+  > = $Osdk.Instance<Isic9511Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DeviceReturn.Props = keyof DeviceReturn.Props,
+    K extends keyof Isic9511Receipt.Props = keyof Isic9511Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DeviceReturn extends $ObjectTypeDefinition {
+export interface Isic9511Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DeviceReturn';
-  primaryKeyApiName: 'returnId';
+  apiName: 'Isic9511Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DeviceReturn.ObjectSet;
-    props: DeviceReturn.Props;
-    linksType: DeviceReturn.Links;
-    strictProps: DeviceReturn.StrictProps;
-    requiredProps: 'returnId';
-    apiName: 'DeviceReturn';
-    description: 'Tracks the final return of a repaired device to its owner including handoff verification and post-return warranty.';
-    displayName: 'Device Return Record';
+    objectSet: Isic9511Receipt.ObjectSet;
+    props: Isic9511Receipt.Props;
+    linksType: Isic9511Receipt.Links;
+    strictProps: Isic9511Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic9511Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-9511.';
+    displayName: 'ISIC-9511 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface DeviceReturn extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      screeningRecord: $ObjectMetadata.Link<SafetyScreening, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic9511SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'returnId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,45 +199,45 @@ export interface DeviceReturn extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FinalInvoiceAmount'
-       */
-      finalInvoiceAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HandoffVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      handoffVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReturnId'
+       *   display name: 'ReceiptId'
        */
-      returnId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReturnTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      returnTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SatisfactionScore'
+       *   display name: 'RootCid'
        */
-      satisfactionScore: $PropertyDef<'integer', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScreeningId'
+       *   display name: 'SchemeEntryId'
        */
-      screeningId: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,25 +253,25 @@ export interface DeviceReturn extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WarrantyDays'
+       *   display name: 'VerifiedAt'
        */
-      warrantyDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.DeviceReturn';
+    rid: 'ri.Isic9511Receipt';
     status: 'ACTIVE';
-    titleProperty: 'returnId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const DeviceReturn = {
+export const Isic9511Receipt = {
   type: 'object',
-  apiName: 'DeviceReturn',
+  apiName: 'Isic9511Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'returnId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DeviceReturn',
+    rid: 'ri.Isic9511Receipt',
   },
-} satisfies DeviceReturn & { internalDoNotUseMetadata: { rid: string } } as DeviceReturn;
+} satisfies Isic9511Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic9511Receipt;
